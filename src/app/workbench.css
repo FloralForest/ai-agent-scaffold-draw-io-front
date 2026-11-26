@@ -1,0 +1,231 @@
+/* 工作区布局单独加载；根容器限定一屏，仅消息区和画布内部滚动，导航不会被挤出视口。 */
+.application-shell { display: flex; flex-direction: column; height: 100dvh; min-width: 0; overflow: hidden; }
+.application-header { display: flex; flex: none; align-items: center; gap: 28px; height: 64px; padding: 0 20px; border-bottom: 1px solid var(--border); background: #ffffff; }
+.application-brand { display: flex; align-items: center; flex: none; gap: 10px; color: #253b32; font-size: 16px; font-weight: 600; }
+.application-mark { display: grid; flex: none; width: 34px; height: 34px; place-items: center; border-radius: 7px; background: var(--accent); color: #ffffff; }
+.workspace-tabs { display: flex; align-items: center; align-self: stretch; gap: 6px; min-width: 0; padding: 10px 0; }
+.workspace-tabs > button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 0 14px; border: 0; border-radius: 6px; background: transparent; color: #65796c; font-size: 14px; cursor: pointer; }
+.workspace-tabs > button[aria-selected="true"] { background: #eaf3ed; color: var(--accent); font-weight: 600; }
+.workspace-tabs > button:hover { background: #f0f5f2; }
+.application-user { display: flex; align-items: center; gap: 10px; min-width: 0; margin-left: auto; color: #627180; font-size: 13px; }
+.application-user > span { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.application-content { position: relative; display: flex; flex: 1; min-width: 0; min-height: 0; }
+.workspace-view { display: flex; flex: 1; min-width: 0; min-height: 0; }
+.workspace-view[hidden] { display: none; }
+.workspace-view[data-inactive] { position: absolute; inset: 0; visibility: hidden; pointer-events: none; }
+.application-shell .diagram-workspace {
+  --divider-width: 8px;
+  --bookmark-track: 44px;
+  --bookmark-gap: 0px;
+  --assistant-gap: 0px;
+  --assistant-track: 0px;
+  position: relative;
+  display: grid;
+  flex: 1;
+  height: 100%;
+  min-height: 0;
+  grid-template-columns: var(--bookmark-track) var(--bookmark-gap) minmax(0, 1fr) var(--assistant-gap) var(--assistant-track);
+  grid-template-rows: minmax(0, 1fr);
+}
+.diagram-workspace > * { grid-row: 1; }
+.diagram-workspace .diagram-area { grid-column: 3; }
+.diagram-workspace #agent-chat-panel { grid-column: 5; width: 100%; border-left: 0; }
+.bookmark-divider { grid-column: 2; }
+.assistant-divider { grid-column: 4; }
+.workspace-divider {
+  z-index: 2;
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  align-self: stretch;
+  border-inline-start: 1px solid var(--border);
+  background: #f5f8f6;
+  color: #7e978a;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+}
+.workspace-divider svg { overflow: visible; pointer-events: none; }
+.workspace-divider:hover, .workspace-divider:focus-visible, .workspace-divider[data-dragging] { color: var(--accent); background: #deeee5; }
+.workspace-divider:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
+.diagram-workspace:has(.workspace-divider[data-dragging]) iframe { pointer-events: none; }
+.workspace-divider.bookmark-divider, .workspace-divider.assistant-divider { display: none; }
+.workspace-header .workspace-status { display: inline-flex; align-items: center; gap: 6px; max-width: 112px; color: #60736a; font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
+.workspace-status::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: #bd8b43; }
+.workspace-status[data-phase="ready"]::before { background: #49836b; }
+.workspace-status[data-phase="error"]::before { background: #bd6465; }
+.icon-button.workspace-toggle { width: max-content; min-width: 32px; gap: 7px; padding: 0 9px; border-color: var(--border); white-space: nowrap; }
+.workspace-toggle > svg { flex: none; }
+.workspace-toggle > span { font-size: 12px; }
+.agent-select-label { flex: none; color: #627180; font-size: 13px; }
+.agent-identity { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; min-height: 34px; padding: 6px 9px; border: 1px solid #e0e9e3; border-radius: 6px; background: #f4f8f5; color: #304c3f; font-size: 14px; }
+.agent-identity > svg { flex: none; color: var(--accent); }
+.agent-identity > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.agent-identity:not([data-state="ready"]) { color: #687a70; }
+.chat-panel .chat-composer { flex: none; padding: 14px 16px 10px; border-top: 1px solid #e1e9e5; background: #f8faf9; }
+.chat-panel .composer-input { padding: 12px 12px 10px; border: 1px solid #d5e2db; border-radius: 8px; background: #fff; box-shadow: 0 2px 5px #24453508; transition: border-color 140ms, box-shadow 140ms; }
+.chat-panel .composer-input:focus-within { border-color: #6d9c83; box-shadow: 0 0 0 3px #176b550a; }
+
+@media (min-width: 1200px) {
+  /* Kennedy 在低于 864px 时会收起图形栏，拖拽不能吃掉这块画布宽度。 */
+  .application-shell .diagram-workspace.is-chat-open {
+    --assistant-gap: var(--divider-width);
+    --assistant-track: clamp(280px, var(--assistant-width), calc(100% - var(--bookmark-track) - var(--bookmark-gap) - var(--assistant-gap) - 864px));
+  }
+  .workspace-divider.assistant-divider { display: grid; }
+}
+@media (min-width: 1351px) {
+  .application-shell .diagram-workspace {
+    --bookmark-gap: var(--divider-width);
+    --bookmark-track: clamp(172px, var(--bookmark-width), calc(100% - 872px));
+  }
+  .application-shell .diagram-workspace.is-chat-open {
+    --bookmark-track: clamp(172px, var(--bookmark-width), calc(100% - 1160px));
+  }
+  .workspace-divider.bookmark-divider { display: grid; }
+}
+@media (min-width: 761px) and (max-width: 1199px) {
+  /* 中等宽度用右侧浮层，助手收起/展开时 iframe 保持相同尺寸。 */
+  .diagram-workspace #agent-chat-panel { position: absolute; grid-column: auto; grid-row: auto; inset: 0 0 0 auto; z-index: 20; width: min(364px, calc(100% - 44px)); border-left: 1px solid var(--border); box-shadow: -8px 0 24px #263d321a; }
+}
+
+/* 独立聊天沿用旧页面的侧栏结构，消息和请求继续复用统一组件。 */
+.chat-panel.is-standalone { display: grid; flex: 1; width: 100%; height: 100%; grid-template-columns: clamp(188px, var(--conversation-sidebar-width, 252px), calc(100% - 448px)) 8px minmax(0, 1fr); grid-template-rows: 78px minmax(0, 1fr) auto; grid-template-areas: "sidebar rail heading" "sidebar rail messages" "sidebar rail composer"; border-left: 0; background: #ffffff; overflow: hidden; }
+.chat-panel.is-standalone[hidden] { display: none; }
+.is-standalone .chat-header { grid-area: heading; height: 78px; padding: 0 32px; }
+.is-standalone .chat-heading { flex: 1; min-width: 0; }
+.is-standalone .chat-header .agent-mark { display: none; }
+.is-standalone .chat-title-group { min-width: 0; }
+.is-standalone .chat-heading h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; }
+.conversation-state { display: block; margin-top: 6px; color: #87938b; font-size: 12px; }
+.conversation-header-mark { color: #a2b1a8; }
+.is-standalone .agent-selection { display: flex; flex-direction: column; grid-area: sidebar; min-width: 0; min-height: 0; padding: 24px 20px; border: 0; background: #f8faf9; overflow-y: auto; }
+.is-standalone .agent-select-row { display: grid; grid-template-columns: minmax(0, 1fr) 32px; grid-template-areas: "label refresh" "identity identity"; gap: 8px; }
+.is-standalone .agent-select-label { grid-area: label; font-size: 14px; font-weight: 600; }
+.is-standalone .agent-identity { grid-area: identity; min-height: 38px; }
+.is-standalone .agent-select-row > button { grid-area: refresh; }
+.is-standalone .agent-description { flex: none; display: block; margin: 14px 0 0; color: #7b8b81; font-size: 13px; line-height: 1.8; }
+.conversation-new { display: flex; flex: none; align-items: center; justify-content: flex-start; gap: 10px; min-height: 42px; margin-top: 28px; padding: 10px 14px; border: 1px solid #d2e6d9; border-radius: 6px; color: var(--accent); background: #eaf3ed; font-size: 14px; font-weight: 600; cursor: pointer; }
+.conversation-new:hover { background: #dfede4; }
+.conversation-count { display: flex; align-items: center; gap: 8px; margin: 22px 0 28px; color: #7c8981; font-size: 12px; }
+.conversation-count > svg { flex: none; }
+.conversation-connection { margin-top: auto; padding-top: 20px; border-top: 1px solid var(--border); color: var(--accent); font-size: 13px; }
+.conversation-connection.is-error { color: #a52d37; }
+.is-standalone .chat-messages { grid-area: messages; min-width: 0; padding: 28px 32px; }
+.is-standalone .message-bubble { max-width: min(85%, 760px); }
+.is-standalone .message-agent .message-bubble { background: #edf4f8; border-color: #e0e8ef; }
+.conversation-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; height: 100%; min-height: 160px; text-align: center; }
+.conversation-empty > svg { color: var(--accent); }
+.conversation-empty h3 { margin: 0; color: #30433a; font-size: 22px; font-weight: 600; }
+.conversation-empty p { margin: 0; color: #87938b; font-size: 14px; }
+.is-standalone .chat-composer { grid-area: composer; padding: 14px 32px 16px; }
+.is-standalone .composer-input { max-width: 1100px; margin: 0 auto; }
+.conversation-divider-handle { grid-area: rail; }
+
+/* 书签列表独立滚动。窄屏仅保留工具栏按钮，不抢占画布宽度。 */
+.bookmark-sidebar { grid-column: 1; min-width: 0; min-height: 0; background: #f8faf9; }
+.bookmark-sidebar-content { display: flex; height: 100%; min-height: 0; padding: 14px 10px; }
+.bookmark-rail, .bookmark-backdrop, .bookmark-mobile-close { display: none; }
+.bookmark-section { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; }
+.bookmark-heading { display: flex; flex: none; align-items: center; justify-content: space-between; min-height: 34px; gap: 6px; margin-bottom: 10px; }
+.bookmark-heading h2 { display: flex; align-items: center; gap: 6px; margin: 0; color: #60766a; font-size: 13px; font-weight: 600; }
+.bookmark-heading h2 > svg { flex: none; }
+.bookmark-heading h2 > span { color: #8a9a91; font-size: 12px; font-weight: 400; }
+.bookmark-actions { display: flex; align-items: center; }
+.bookmark-list { flex: 1; min-height: 0; margin: 0; padding: 3px; overflow-y: auto; list-style: none; scrollbar-width: thin; }
+.bookmark-item { display: grid; grid-template-columns: minmax(0, 1fr) 30px; align-items: center; gap: 2px; margin-bottom: 5px; border: 1px solid transparent; border-radius: 6px; }
+.bookmark-item:hover { background: #f0f5f2; }
+.bookmark-item.is-active { border-color: #cfe1d6; background: #eaf3ed; }
+.bookmark-select { display: flex; flex-direction: column; justify-content: center; gap: 7px; min-width: 0; min-height: 62px; padding: 10px 7px; border: 0; border-radius: 5px; color: #40594b; background: transparent; text-align: left; cursor: pointer; }
+.bookmark-title { display: block; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; line-height: 1.5; }
+.bookmark-meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; color: #849389; font-size: 10px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bookmark-delete { width: 28px; height: 30px; color: #8b9a91; }
+.bookmark-delete:hover { color: #a52d37; background: #faecee; }
+.bookmark-state, .bookmark-error { flex: none; margin: 8px 3px 0; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.bookmark-state { color: #7c8d82; }
+.bookmark-error { max-height: 96px; overflow: auto; color: #a52d37; }
+.session-notice { margin: 0 0 16px; padding: 9px 11px; border: 1px solid #e9dfc4; border-radius: 6px; color: #806c3e; background: #fffdf5; font-size: 12px; line-height: 1.7; }
+.is-standalone .bookmark-section { min-height: 100px; margin-bottom: 18px; }
+.is-standalone .conversation-count { margin: 14px 0; }
+
+@media (max-width: 1350px) {
+  .bookmark-sidebar { border-right: 1px solid var(--border); }
+  .bookmark-rail { display: flex; justify-content: center; padding-top: 13px; }
+  .bookmark-sidebar-content { display: none; }
+  .bookmark-sidebar.is-open .bookmark-sidebar-content { position: absolute; z-index: 41; inset: 0 auto 0 0; display: flex; width: min(280px, calc(100% - 28px)); border-right: 1px solid var(--border); background: #f8faf9; box-shadow: 6px 0 18px #253b3214; }
+  .bookmark-sidebar.is-open .bookmark-backdrop { position: absolute; z-index: 40; inset: 0; display: block; width: 100%; border: 0; background: #253b3229; }
+  .bookmark-mobile-close { display: inline-flex; }
+}
+
+/* 登录页复用旧版的两栏布局和本地预览图；手机优先展示表单，不挤占输入空间。 */
+.login-layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); min-height: 100dvh; background: #ffffff; }
+.login-brand { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; padding: 40px 48px; border-right: 1px solid var(--border); background: #eff4f2; }
+.login-brand-title { display: flex; align-items: center; gap: 12px; color: #253b32; font-size: 18px; font-weight: 600; }
+.login-brand-title .application-mark { width: 36px; height: 36px; }
+.login-visual { width: 100%; max-width: 540px; align-self: center; margin: 40px 0; }
+.login-visual img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: contain; }
+.login-brand-note { margin: 0; color: var(--accent); font-size: 14px; }
+.login-main { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; padding: 64px 36px 80px; }
+.login-form { width: 100%; max-width: 354px; }
+.login-eyebrow { color: #65796c; font-size: 14px; font-weight: 600; }
+.login-form h1 { margin: 10px 0 12px; color: #253b32; font-size: 28px; font-weight: 600; line-height: 1.4; }
+.login-subtitle { margin: 0 0 28px; color: #7b8b81; font-size: 14px; line-height: 1.8; }
+.login-form label { display: block; margin: 22px 0 9px; color: #30433a; font-size: 14px; font-weight: 600; }
+.login-form input { display: block; width: 100%; min-width: 0; height: 46px; padding: 0 12px; border: 1px solid #d4dfe0; border-radius: 7px; background: #ffffff; color: #30433a; font-size: 16px; }
+.login-form input::placeholder { color: #9ba7b0; }
+.login-form input[aria-invalid="true"] { border-color: #bc626b; }
+.password-field { position: relative; }
+.password-field input { padding-right: 46px; }
+.password-field button { position: absolute; right: 7px; top: 7px; }
+.login-error { margin: 12px 0 0; color: #a52d37; font-size: 14px; overflow-wrap: anywhere; }
+.login-submit { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 44px; margin-top: 28px; border: 0; border-radius: 7px; background: var(--accent); color: #ffffff; font-size: 16px; cursor: pointer; }
+.login-submit:hover:not(:disabled) { background: #11533f; }
+.login-submit:disabled, .login-fill-demo:disabled { opacity: 0.6; cursor: wait; }
+.login-fill-demo { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; min-height: 42px; margin-top: 8px; padding: 8px; border: 0; border-radius: 6px; color: #7b8b81; background: transparent; font-size: 14px; cursor: pointer; }
+.login-fill-demo:hover:not(:disabled) { background: #f5f8f6; color: var(--accent); }
+.login-demo-boundary { display: flex; align-items: flex-start; gap: 9px; margin: 24px 0 0; padding-top: 22px; border-top: 1px solid var(--border); color: #7b8b81; font-size: 12px; line-height: 1.8; }
+.login-demo-boundary > svg { flex: none; margin-top: 2px; }
+.login-footer { position: absolute; right: 24px; bottom: 25px; left: 24px; color: #94a19a; text-align: center; font-size: 12px; }
+
+@media (max-width: 760px) {
+  /* 手机用同一格切换可见性，不把嵌入编辑器缩成零宽度。 */
+  .diagram-workspace #agent-chat-panel { grid-column: 3; }
+  .diagram-workspace.is-chat-open .diagram-area { display: flex; visibility: hidden; pointer-events: none; }
+  .workspace-header .workspace-status, .workspace-toggle > span { display: none; }
+  .chat-panel .chat-composer { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+  .workspace-divider.conversation-divider-handle { display: none; }
+  .application-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand user" "tabs tabs"; gap: 4px 10px; height: 110px; padding: 10px 12px 8px; }
+  .application-brand { grid-area: brand; gap: 8px; font-size: 15px; }
+  .application-mark { width: 30px; height: 30px; }
+  .application-user { grid-area: user; gap: 5px; }
+  .application-user > span { max-width: 65px; }
+  .workspace-tabs { display: grid; grid-area: tabs; grid-template-columns: 1fr 1fr; gap: 6px; padding: 0; }
+  .workspace-tabs > button { min-width: 0; min-height: 36px; padding: 0 10px; }
+  .chat-panel.is-standalone { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 62px minmax(0, 1fr) auto; grid-template-areas: "sidebar" "heading" "messages" "composer"; }
+  .is-standalone .agent-selection { display: grid; grid-template-columns: minmax(0, 1fr) 36px; align-items: start; gap: 8px 10px; padding: 10px 12px; border-right: 0; border-bottom: 1px solid var(--border); overflow: visible; }
+  .is-standalone .agent-select-row { grid-template-columns: minmax(0, 1fr) 32px; grid-template-areas: "identity refresh"; gap: 8px; }
+  .is-standalone .agent-select-label { display: none; }
+  .is-standalone .agent-description, .conversation-count, .conversation-connection { display: none; }
+  .conversation-new { justify-content: center; min-height: 36px; height: 36px; margin: 3px 0 0; padding: 0; }
+  .conversation-new span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .is-standalone .agent-list-error { grid-column: 1 / -1; grid-row: 2; margin: 0; }
+  .is-standalone .chat-header { height: 62px; padding: 0 16px; }
+  .is-standalone .chat-messages { padding: 20px 16px; }
+  .is-standalone .message-bubble { max-width: 95%; }
+  .is-standalone .chat-composer { padding: 10px 12px max(10px, env(safe-area-inset-bottom)); }
+  .is-standalone .bookmark-section { grid-column: 1 / -1; min-height: 0; margin: 0; }
+  .is-standalone .bookmark-heading { min-height: 26px; margin-bottom: 3px; }
+  .is-standalone .bookmark-list { flex: auto; max-height: 104px; }
+  .is-standalone .bookmark-select { min-height: 44px; gap: 3px; padding: 6px 7px; }
+  .is-standalone .bookmark-meta { justify-content: flex-start; gap: 12px; }
+  .is-standalone .bookmark-state, .is-standalone .bookmark-error { grid-column: 1 / -1; margin-top: 4px; max-height: 52px; }
+  .conversation-empty h3 { font-size: 20px; }
+  .login-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .login-brand { padding: 22px 24px; border-right: 0; border-bottom: 1px solid var(--border); }
+  .login-brand-title { gap: 10px; font-size: 16px; }
+  .login-brand-title .application-mark { width: 32px; height: 32px; }
+  .login-visual, .login-brand-note { display: none; }
+  .login-main { justify-content: flex-start; padding: 36px 24px 70px; }
+  .login-form h1 { font-size: 26px; }
+}
